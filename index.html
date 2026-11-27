@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="背单词">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>考研 / 六级英语高频词 · 背单词</title>
+<style>
+  :root {
+    --paper: #f6f6f3;
+    --surface: #ffffff;
+    --ink: #16181d;
+    --ink-2: #3f434d;
+    --muted: #767b87;
+    --line: #e4e4dd;
+    --accent: #2f4dfb;
+    --accent-soft: #eef1ff;
+    --good: #0f7350;
+    --mid: #9a5b06;
+    --bad: #b03030;
+    --radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--paper); color: var(--ink);
+    min-height: 100vh; min-height: 100dvh; -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button { touch-action: manipulation; }
+  /* 键盘键位角标: 桌面显示, 手机端隐藏 */
+  kbd { font: inherit; }
+  kbd::after { content: " · "; }
+  .shell { max-width: 640px; margin: 0 auto; padding: 0 22px 48px; }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 0 0; margin-bottom: 34px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand-mark {
+    width: 26px; height: 26px; border-radius: 7px; background: var(--ink); color: #fff;
+    display: grid; place-items: center; font-size: 13px; font-weight: 700;
+  }
+  .brand-name { font-size: 13px; font-weight: 650; letter-spacing: .02em; color: var(--ink-2); }
+  .topbar-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* ---------- 开始页 ---------- */
+  .eyebrow {
+    font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--muted); font-weight: 650;
+  }
+  .start-hero h1 {
+    margin-top: 14px; font-size: 34px; line-height: 1.24; font-weight: 750;
+    letter-spacing: -.015em;
+  }
+  .lede {
+    margin-top: 12px; font-size: 14px; line-height: 1.75; color: var(--muted); max-width: 44ch;
+  }
+  .lede b { color: var(--ink-2); font-weight: 650; }
+
+  .meta-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    margin: 30px 0 4px; padding: 18px 0;
+  }
+  .meta-strip > div { display: flex; flex-direction: column; gap: 4px; }
+  .meta-strip > div + div { border-left: 1px solid var(--line); padding-left: 20px; }
+  .meta-strip b {
+    font-size: 22px; font-weight: 700; letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .meta-strip span { font-size: 12px; color: var(--muted); }
+
+  .setup { margin-top: 26px; }
+  .setup-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line);
+  }
+  .row-label { font-size: 13px; font-weight: 600; color: var(--ink-2); flex: none; }
+  .seg { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+  .seg .opt {
+    padding: 7px 12px; border-radius: 8px; cursor: pointer; background: transparent;
+    font-size: 12.5px; font-weight: 600; color: var(--muted);
+    border: 1px solid transparent; transition: background .15s, color .15s, border-color .15s;
+    white-space: nowrap;
+  }
+  .seg .opt:hover { background: #ececea; }
+  .seg .opt.on { background: var(--accent-soft); border-color: #ccd5ff; color: var(--accent); }
+  .seg .opt small { font-weight: 500; opacity: .7; margin-left: 3px; font-variant-numeric: tabular-nums; }
+
+  .cta {
+    width: 100%; margin-top: 30px; padding: 17px 20px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: var(--ink); color: #fff; border: none; border-radius: var(--radius);
+    font-size: 15.5px; font-weight: 700; cursor: pointer; transition: transform .12s, background .15s;
+  }
+  .cta:hover { background: #000; }
+  .cta:active { transform: scale(.99); }
+  .cta-hint { font-size: 11px; font-weight: 500; opacity: .55; letter-spacing: .04em; }
+  .cta:disabled { background: #c9cbd2; cursor: not-allowed; }
+  .setup-hint {
+    margin-top: 12px; font-size: 12.5px; line-height: 1.6; color: var(--muted);
+    padding: 10px 13px; border-radius: 9px; background: #eeeee9;
+  }
+
+  .quiet-actions { display: flex; justify-content: center; gap: 18px; margin-top: 18px; }
+  .link-btn {
+    background: none; border: none; padding: 6px 2px; cursor: pointer;
+    font-size: 12.5px; color: var(--muted); font-weight: 600;
+  }
+  .link-btn:hover { color: var(--ink-2); }
+  .link-btn.danger:hover { color: var(--bad); }
+
+  /* ---------- 学习页 ---------- */
+  .study-head { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+  .study-head .link-btn { flex: none; font-size: 12px; }
+  .progress-wrap { flex: 1; min-width: 0; }
+  .progress-bar { height: 4px; background: #e6e6e0; border-radius: 99px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; width: 0%; border-radius: 99px; background: var(--ink);
+    transition: width .32s cubic-bezier(.4, 0, .2, 1);
+  }
+  .progress-meta {
+    display: flex; justify-content: space-between; gap: 10px;
+    margin-top: 8px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  #reviewInfo { color: var(--mid); }
+
+  .stage { padding: 6px 0 0; }
+  .stage.enter { animation: rise .26s cubic-bezier(.2, .7, .3, 1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .word-meta {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .tag {
+    display: inline-block; padding: 3px 8px; border-radius: 5px; font-size: 11px;
+    font-weight: 700; letter-spacing: .02em; border: 1px solid var(--line); color: var(--ink-2);
+  }
+  .tag.accent { background: var(--accent-soft); border-color: #ccd5ff; color: var(--accent); }
+  .tag.warn { background: #fdf3e7; border-color: #f3dcc0; color: var(--mid); }
+
+  .word-line { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+  .word {
+    font-family: Georgia, "Times New Roman", "Songti SC", serif;
+    font-size: 58px; line-height: 1.12; font-weight: 600; letter-spacing: -.015em;
+    overflow-wrap: anywhere;
+  }
+  .speaker {
+    flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink-2); cursor: pointer; font-size: 15px;
+    display: grid; place-items: center; transition: border-color .15s, color .15s, transform .12s;
+  }
+  .speaker:hover { border-color: #c9c9c1; color: var(--ink); }
+  .speaker:active { transform: scale(.94); }
+  .pos {
+    display: inline-block; margin-top: 14px; padding: 3px 9px; border-radius: 5px;
+    background: #efefea; color: var(--ink-2); font-size: 12px; font-weight: 650;
+  }
+  .meaning { margin-top: 14px; font-size: 17px; line-height: 1.85; color: var(--ink-2); overflow-wrap: anywhere; }
+  .meaning-empty { color: #a2a6af; font-size: 14px; }
+
+  /* 固定作答栏 */
+  .actions {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 20;
+    width: 100%; max-width: 640px;
+    padding: 10px 22px calc(14px + env(safe-area-inset-bottom));
+    background: rgba(246, 246, 243, .94);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line);
+  }
+  .undo-row { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+  .btn-undo {
+    background: none; border: none; cursor: pointer; padding: 4px 2px;
+    font-size: 12px; font-weight: 600; color: var(--muted);
+  }
+  .btn-undo:hover:not(:disabled) { color: var(--ink-2); }
+  .btn-undo:disabled { opacity: .35; cursor: default; }
+  .kbd-hint { font-size: 10px; opacity: .55; margin-left: 4px; letter-spacing: .04em; }
+
+  .answer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 13px 8px; border: none; border-radius: 11px; cursor: pointer;
+    font-size: 14.5px; font-weight: 700; color: #fff; transition: transform .1s, filter .15s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:hover { filter: brightness(1.06); }
+  .btn-good { background: var(--good); }
+  .btn-mid { background: var(--mid); }
+  .btn-bad { background: var(--bad); }
+  .btn-tip { font-size: 10.5px; font-weight: 500; opacity: .72; }
+  #studyScreen { padding-bottom: 172px; }
+
+  /* 反馈 */
+  .flash {
+    position: fixed; left: 50%; top: 12%; transform: translateX(-50%) translateY(-6px);
+    z-index: 50; padding: 10px 18px; border-radius: 8px;
+    background: var(--ink); color: #fff; font-size: 13px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity .22s, transform .22s;
+  }
+  .flash.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- 助记面板 ---------- */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(20, 22, 28, .42); z-index: 100;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: var(--surface); width: 100%; max-width: 640px;
+    border-radius: 18px 18px 0 0; padding: 26px 24px calc(20px + env(safe-area-inset-bottom));
+    max-height: 84vh; overflow-y: auto;
+    animation: slideUp .26s cubic-bezier(.2, .7, .3, 1);
+  }
+  @keyframes slideUp { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--ink-2); }
+  .modal-word { font-family: Georgia, serif; color: var(--ink); font-size: 17px; }
+  .m-mnemonic {
+    margin-top: 16px; padding: 14px 16px; border-radius: 10px;
+    background: var(--accent-soft); color: #1e2a6b; font-size: 15px; line-height: 1.8;
+  }
+  .m-mnemonic .tag { background: #fff; border-color: #ccd5ff; color: var(--accent); margin-bottom: 8px; }
+  .m-meaning { margin-top: 14px; font-size: 14px; color: var(--muted); line-height: 1.75; }
+  .m-meaning b { color: var(--ink); font-family: Georgia, serif; font-size: 15px; }
+  .m-meaning i { font-style: normal; color: var(--ink-2); }
+  .m-added { margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--mid); }
+  .modal-btn { margin-top: 20px; width: 100%; padding: 14px; border-radius: 11px; }
+
+  /* ---------- 结束页 ---------- */
+  .end-hero { padding: 8px 0 0; }
+  .end-kicker { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+  .end-title { font-size: 30px; font-weight: 750; line-height: 1.25; margin-top: 10px; letter-spacing: -.015em; }
+  .end-sub { color: var(--muted); font-size: 13px; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .end-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    margin-top: 26px; padding: 18px 0;
+  }
+  .end-cell { display: flex; flex-direction: column; gap: 4px; }
+  .end-cell + .end-cell { border-left: 1px solid var(--line); padding-left: 20px; }
+  .end-cell b { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .end-cell span { font-size: 11.5px; color: var(--muted); }
+  .cell-good b { color: var(--good); }
+  .cell-mid b { color: var(--mid); }
+  .cell-bad b { color: var(--bad); }
+
+  .review-list { margin-top: 30px; }
+  .review-list h3 { font-size: 13px; font-weight: 650; color: var(--ink-2); margin-bottom: 4px; }
+  .review-item {
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13.5px;
+  }
+  .review-item .rw { font-family: Georgia, serif; font-size: 15px; font-weight: 600; flex: none; }
+  .review-item .rm { color: var(--muted); flex: 1; font-size: 12.5px; line-height: 1.5; }
+
+  .hidden { display: none !important; }
+  .footer { text-align: center; color: #a5a8b0; font-size: 11px; margin-top: 40px; line-height: 1.7; }
+
+  @media (max-width: 560px) {
+    .shell { padding: 0 16px calc(40px + env(safe-area-inset-bottom)); }
+    .topbar { padding-top: 16px; margin-bottom: 26px; }
+    .topbar-meta { font-size: 11px; text-align: right; max-width: 52%; line-height: 1.4; }
+    .start-hero h1 { font-size: 26px; }
+    .lede { font-size: 13.5px; }
+    .meta-strip { margin: 24px 0 2px; padding: 15px 0; }
+    .meta-strip b { font-size: 20px; }
+    .word { font-size: 40px; }
+    .meaning { font-size: 16px; }
+    .setup { margin-top: 20px; }
+    .setup-row { flex-direction: column; align-items: flex-start; gap: 10px; padding: 13px 0; }
+    .seg { justify-content: flex-start; gap: 6px; }
+    /* 触摸目标放大到约 38px 高 */
+    .seg .opt { padding: 10px 14px; font-size: 13px; }
+    .cta { padding: 18px 20px; font-size: 16px; }
+    .cta-hint, .kbd-hint { display: none; }
+    .actions { padding: 8px 16px calc(12px + env(safe-area-inset-bottom)); }
+    .btn { padding: 16px 6px; font-size: 15px; }
+    .btn-tip { font-size: 11px; }
+    .btn-tip kbd { display: none; }
+    .btn-undo { padding: 8px 4px; font-size: 13px; }
+    #studyScreen { padding-bottom: 186px; }
+    .end-title { font-size: 25px; }
+    .modal { padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
+    .word-line { gap: 10px; }
+    .speaker { width: 42px; height: 42px; font-size: 17px; }
+  }
+  @media (max-width: 380px) {
+    .word { font-size: 34px; }
+    .seg .opt { padding: 9px 11px; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">词</div>
+      <span class="brand-name">考研 / 六级 高频词</span>
+    </div>
+    <div class="topbar-meta" id="globalStats"></div>
+  </div>
+
+  <!-- ============ 开始页 ============ -->
+  <div id="startScreen">
+    <div class="start-hero">
+      <div class="eyebrow">考研 / 六级 · 真题句频排序</div>
+      <h1>先背最值钱的<br>那批高频词</h1>
+      <p class="lede">
+        <b id="totalWords"></b> 个真题高频词，按真题出现句数从高到低排列。
+        认识就过，不熟轮末重考，不认识先看助记。
+      </p>
+    </div>
+
+    <div class="meta-strip">
+      <div><b id="statMastered">0</b><span>已掌握</span></div>
+      <div><b id="statLearning">0</b><span>学习中</span></div>
+      <div><b id="statTotal">0</b><span>累计学习</span></div>
+    </div>
+
+    <div class="setup">
+      <div class="setup-row">
+        <span class="row-label">词表范围</span>
+        <div class="seg" id="examSeg">
+          <div class="opt on" data-exam="all">全部</div>
+          <div class="opt" data-exam="ky">考研</div>
+          <div class="opt" data-exam="cet">六级</div>
+        </div>
+      </div>
+      <div class="setup-row">
+        <span class="row-label">选词方式</span>
+        <div class="seg" id="modeSeg">
+          <div class="opt on" data-mode="high">高频优先</div>
+          <div class="opt" data-mode="weak">只背复习本<small id="weakCount">0</small></div>
+          <div class="opt" data-mode="random">随机</div>
+          <div class="opt" data-mode="review">未掌握优先</div>
+        </div>
+      </div>
+      <div class="setup-row">
+        <span class="row-label">难度范围</span>
+        <div class="seg" id="levelSeg">
+          <div class="opt on" data-level="all">全部</div>
+          <div class="opt" data-level="basic">A1–A2</div>
+          <div class="opt" data-level="B1">B1</div>
+          <div class="opt" data-level="B2">B2</div>
+          <div class="opt" data-level="C1">C1–C2</div>
+        </div>
+      </div>
+      <div class="setup-row">
+        <span class="row-label">每轮词数</span>
+        <div class="seg" id="countSeg">
+          <div class="opt" data-count="30">30 词</div>
+          <div class="opt on" data-count="50">50 词</div>
+          <div class="opt" data-count="100">100 词</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="cta" id="btnStart">
+      开始背诵 <span class="cta-hint">A / S / D 作答 · F 撤销</span>
+    </button>
+    <p class="setup-hint hidden" id="setupHint"></p>
+    <div class="quiet-actions">
+      <button class="link-btn danger" id="btnResetProgress">重置学习进度</button>
+    </div>
+  </div>
+
+  <!-- ============ 学习页 ============ -->
+  <div id="studyScreen" class="hidden">
+    <div class="study-head">
+      <button class="link-btn" id="btnExit">结束本轮</button>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-meta">
+          <span id="roundInfo">第 1/50 词</span>
+          <span id="reviewInfo"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="word-meta">
+        <span class="tag accent" id="cefrEl"></span>
+        <span id="rankEl"></span>
+        <span class="tag warn hidden" id="scopeEl"></span>
+      </div>
+      <div class="word-line">
+        <div class="word" id="wordEl"></div>
+        <button class="speaker" id="speakBtn" title="播放发音">🔊</button>
+      </div>
+      <div><span class="pos" id="posEl"></span></div>
+      <div class="meaning" id="meaningEl"></div>
+    </div>
+
+    <div class="actions">
+      <div class="undo-row">
+        <button class="btn-undo" id="undoBtn" tabindex="-1">↩ 上一个词<span class="kbd-hint">F</span></button>
+      </div>
+      <div class="answer-grid">
+        <button class="btn btn-good" data-ans="known">
+          <span>认识</span><span class="btn-tip"><kbd>A</kbd>直接过</span>
+        </button>
+        <button class="btn btn-mid" data-ans="fuzzy">
+          <span>不熟</span><span class="btn-tip"><kbd>S</kbd>轮末重考</span>
+        </button>
+        <button class="btn btn-bad" data-ans="unknown">
+          <span>不认识</span><span class="btn-tip"><kbd>D</kbd>看助记</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 结束页 ============ -->
+  <div id="endScreen" class="hidden">
+    <div class="end-hero">
+      <div class="end-kicker">本轮结束</div>
+      <div class="end-title" id="endTitle"></div>
+      <div class="end-sub" id="endSub"></div>
+    </div>
+    <div class="end-grid">
+      <div class="end-cell cell-good"><b id="endKnown">0</b><span>认识</span></div>
+      <div class="end-cell cell-mid"><b id="endFuzzy">0</b><span>不熟 · 已重考</span></div>
+      <div class="end-cell cell-bad"><b id="endUnknown">0</b><span>不认识 · 看助记</span></div>
+    </div>
+    <div class="review-list hidden" id="weakList">
+      <h3>这轮还没记牢，建议再复习</h3>
+    </div>
+    <button class="cta" id="btnAgain">再来一轮</button>
+    <div class="quiet-actions">
+      <button class="link-btn" id="btnBackHome">返回首页</button>
+    </div>
+  </div>
+
+  <!-- ============ 助记面板 ============ -->
+  <div class="modal-mask" id="mnemonicModal">
+    <div class="modal">
+      <div class="modal-title">记不住？<span class="modal-word" id="mWord"></span> 的助记</div>
+      <div class="m-mnemonic" id="mMnemonic"></div>
+      <div class="m-meaning" id="mMeaning"></div>
+      <button class="btn btn-good modal-btn" id="mGotIt">记下了，下一个</button>
+    </div>
+  </div>
+
+  <div class="flash" id="flash"></div>
+  <div class="footer">词库：考研 1199 词 + 六级 2140 词（去重 2292）· 进度仅保存在本机浏览器</div>
+</div>
+
+<script src="data.js"></script>
+<script>
+/* ================= 助记生成 ================= */
+function generateMnemonic(word, meaning) {
+  const w = word.toLowerCase();
+  // 1. 人工助记
+  if (MNEMONICS[w]) return { type: 'manual', text: MNEMONICS[w] };
+  // 2. 谐音
+  if (HOMOPHONES[w]) return { type: 'homophone', text: HOMOPHONES[w] };
+  // 3. 词根词缀拆解
+  const affix = tryAffix(w);
+  if (affix) return { type: 'affix', text: affix };
+  // 4. 兜底: 音节切分 + 提示
+  const syll = splitSyllables(w);
+  const tip = '联想记忆：' + (meaning || '按词义理解') + '。建议结合真题例句反复巩固。';
+  return { type: 'fallback', text: '「' + word + '」读音可分作: ' + syll + '。' + tip };
+}
+
+function tryAffix(w) {
+  // 依次找: 最长前缀+最长后缀同时匹配; 或 前缀+词根; 或 词根+后缀; 或 单独词根
+  let best = null;
+  const sortedPre = PREFIXES.slice().sort((a, b) => b[0].length - a[0].length);
+  const sortedSuf = SUFFIXES.slice().sort((a, b) => b[0].length - a[0].length);
+  const sortedRoot = ROOTS.slice().sort((a, b) => b[0].length - a[0].length);
+
+  for (const [pre, preM] of sortedPre) {
+    if (w.startsWith(pre) && w.length - pre.length >= 3) {
+      const stem = w.slice(pre.length);
+      // 尝试 前缀+词根
+      for (const [root, rootM] of sortedRoot) {
+        if (stem.startsWith(root) && stem.length - root.length >= 0 && stem.length - root.length <= 3) {
+          const tail = stem.slice(root.length);
+          const tailM = tail ? mapSuffix(tail) : '';
+          const parts = [pre + '-' + preM];
+          parts.push(root + '=' + rootM);
+          if (tailM) parts.push('-' + tail + '(' + tailM + ')');
+          return parts.join(' + ');
+        }
+      }
+      // 尝试 前缀+后缀(中间词根未知时用词干)
+      const suf = matchSuffix(stem);
+      if (suf) {
+        const core = stem.slice(0, stem.length - suf[0].length);
+        if (core.length >= 3) {
+          return pre + '(' + preM + ') + ' + core + ' + ' + suf[0] + '(' + suf[1] + ')  → 由词干 ' + core + ' 联想词义';
+        }
+      }
+    }
+  }
+  // 词根+后缀
+  for (const [root, rootM] of sortedRoot) {
+    if (w.startsWith(root) && w.length - root.length >= 2 && w.length - root.length <= 5) {
+      const tail = w.slice(root.length);
+      const tailM = mapSuffix(tail);
+      if (tailM) {
+        return root + '(' + rootM + ') + ' + tail + '(' + tailM + ')';
+      }
+    }
+  }
+  // 单独前缀
+  for (const [pre, preM] of sortedPre) {
+    if (w.startsWith(pre) && w.length - pre.length >= 4) {
+      return '前缀 ' + pre + ' = ' + preM + '，词干 ' + w.slice(pre.length) + ' 需结合词义记忆';
+    }
+  }
+  return null;
+}
+
+function matchSuffix(s) {
+  const sortedSuf = SUFFIXES.slice().sort((a, b) => b[0].length - a[0].length);
+  for (const suf of sortedSuf) {
+    if (s.endsWith(suf[0]) && s.length - suf[0].length >= 3) return suf;
+  }
+  return null;
+}
+function mapSuffix(tail) {
+  const m = matchSuffix(tail);
+  return m ? m[1] : '';
+}
+function splitSyllables(w) {
+  const vowels = /[aeiouy]/i;
+  const parts = [];
+  let cur = '';
+  for (let i = 0; i < w.length; i++) {
+    cur += w[i];
+    if (vowels.test(w[i]) && i + 1 < w.length && vowels.test(w[i + 1]) === false && !vowels.test(w[i - 1] || '')) {
+      if (cur.length >= 2) { parts.push(cur); cur = ''; }
+    }
+  }
+  if (cur) parts.push(cur);
+  return parts.join('-') || w;
+}
+
+/* ================= 发音 ================= */
+let ttsVoice = null;
+function pickVoice() {
+  const vs = window.speechSynthesis.getVoices();
+  if (!vs || !vs.length) return;
+  // 缓存一个固定英文音色, 避免每次朗读都让浏览器重新解析默认音色
+  ttsVoice = vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+
+function initTTS() {
+  if (!('speechSynthesis' in window)) return;
+  pickVoice();
+  window.speechSynthesis.onvoiceschanged = pickVoice;
+  // 预热语音引擎: 页面加载时静音朗读一次, 消掉首次朗读的冷启动等待
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0;
+  u.rate = 2;
+  window.speechSynthesis.speak(u);
+}
+
+function speak(word) {
+  const synth = window.speechSynthesis;
+  if (!synth) return;
+  // 只有确实有朗读在排队时才打断; 无谓的 cancel() 会让 Chrome 延迟甚至丢弃新发音
+  if (synth.speaking || synth.pending) synth.cancel();
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang = 'en-US';
+  if (ttsVoice) u.voice = ttsVoice;
+  u.rate = 0.9;
+  synth.resume(); // Chrome 静默一段时间后会进入 paused 状态, 先唤醒再朗读
+  synth.speak(u);
+}
+initTTS();
+
+/* ================= 学习状态 ================= */
+const LS_KEY = 'kaoyan_vocab_v1';
+let store = { mastered: {}, learning: {}, review: {} }; // mastered: word -> 时间戳; learning: word -> 学习次数; review: 待复习本
+try { store = Object.assign(store, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) {}
+if (!store.review) store.review = {};
+
+function save() { localStorage.setItem(LS_KEY, JSON.stringify(store)); }
+
+const WORDS = VOCAB.map(v => ({
+  word: v.word, pos: v.pos, meaning: v.meaning,
+  cefr: v.cefr, scope: v.scope,
+  kyRank: v.kyRank || 0, kyFreq: v.kyFreq || 0,
+  cetRank: v.cetRank || 0, cetFreq: v.cetFreq || 0,
+}));
+
+let session = null; // { mode, count, level, queue, review, stats, round, startedAt, knownList, weakList }
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* 难度筛选: C1 档包含 C1 与 C2 */
+function inLevel(w, level) {
+  if (level === 'all') return true;
+  if (level === 'basic') return w.cefr === 'A1' || w.cefr === 'A2';
+  if (level === 'C1') return w.cefr === 'C1' || w.cefr === 'C2';
+  return w.cefr === level;
+}
+
+/* 词表筛选: 全部=两表并集, 考研/六级=命中该表的词 */
+function inExam(w, exam) {
+  if (exam === 'ky') return !!w.kyRank;
+  if (exam === 'cet') return !!w.cetRank;
+  return !!(w.kyRank || w.cetRank);
+}
+
+function currentExam() {
+  const el = document.querySelector('#examSeg .opt.on');
+  return el ? el.dataset.exam : 'all';
+}
+
+/* 当前词表下该词的名次与句频, 词不在所选表时回退到另一表 */
+function examRankOf(w, exam) {
+  if (exam === 'ky') return w.kyRank || w.cetRank || 0;
+  if (exam === 'cet') return w.cetRank || w.kyRank || 0;
+  return w.kyRank || w.cetRank || 0;
+}
+function examFreqOf(w, exam) {
+  if (exam === 'ky') return w.kyFreq || w.cetFreq || 0;
+  if (exam === 'cet') return w.cetFreq || w.kyFreq || 0;
+  return Math.max(w.kyFreq, w.cetFreq);
+}
+function metaText(w, exam) {
+  const parts = [];
+  const rank = examRankOf(w, exam);
+  if (rank) {
+    if (exam === 'ky') parts.push('考研 #' + rank);
+    else if (exam === 'cet') parts.push('六级 #' + rank);
+    else parts.push((w.kyRank ? '考研 #' + w.kyRank : '六级 #' + w.cetRank));
+  }
+  if (exam === 'all' && w.kyRank && w.cetRank) parts.push('六级 #' + w.cetRank);
+  const freq = examFreqOf(w, exam);
+  if (freq) parts.push('真题 ' + freq + ' 句');
+  return parts.join(' · ');
+}
+
+/* 统一按真实真题句频降序, 同频再按总榜名次 */
+function byFrequency(a, b, exam) {
+  return examFreqOf(b, exam) - examFreqOf(a, exam) || examRankOf(a, exam) - examRankOf(b, exam);
+}
+
+function pickWords(mode, count, level, exam) {
+  const pool = WORDS.filter(w => inExam(w, exam) && inLevel(w, level));
+  if (mode === 'high') {
+    // 高频优先: 已掌握的词降到最后, 未掌握的词按句频从高到低
+    const fresh = pool.filter(w => !store.mastered[w.word]).sort((a, b) => byFrequency(a, b, exam));
+    const done = pool.filter(w => store.mastered[w.word]).sort((a, b) => byFrequency(a, b, exam));
+    // renderCard 从队尾取词, 因此反转一次, 让最高频的词先出现
+    return fresh.concat(done).slice(0, Math.min(count, pool.length)).reverse();
+  }
+  if (mode === 'weak') {
+    // 只背复习本: 复习本是明确的选择, 不再受词表与难度筛选限制, 否则容易误以为"复习本没词"
+    const weakPool = WORDS.filter(w => store.review[w.word]).sort((a, b) => byFrequency(a, b, exam));
+    return weakPool.slice(0, Math.min(count, weakPool.length)).reverse();
+  }
+  if (mode === 'review') {
+    // 未掌握优先: 没在 mastered 里的排在前面, 各自随机
+    const notMastered = shuffle(pool.filter(w => !store.mastered[w.word]));
+    const rest = shuffle(pool.filter(w => store.mastered[w.word]));
+    const list = notMastered.concat(rest);
+    return list.slice(0, Math.min(count, list.length)); // 顺序已随机, 无需反转
+  }
+  return shuffle(pool).slice(0, Math.min(count, pool.length));
+}
+
+function startSession() {
+  const mode = document.querySelector('#modeSeg .opt.on').dataset.mode;
+  const count = parseInt(document.querySelector('#countSeg .opt.on').dataset.count, 10);
+  const level = document.querySelector('#levelSeg .opt.on').dataset.level;
+  const exam = currentExam();
+  session = {
+    mode, count, level, exam,
+    queue: pickWords(mode, count, level, exam),
+    review: [],
+    history: [], // 已作答的记录, 用于"上一个词"撤销
+    stats: { known: 0, fuzzy: 0, unknown: 0 },
+    round: 1,
+    startedAt: Date.now(),
+    knownList: [],
+    weakList: [],
+  };
+  session.planned = session.queue.length; // 实际取到的词数, 弱词模式可能少于所选数量
+  session.round1Planned = session.planned;
+  if (!session.queue.length) { show('startScreen'); updateStartState(); return; }
+  show('studyScreen');
+  renderCard();
+}
+
+function renderProgress() {
+  const total = session.planned || session.count;
+  const done = total - session.queue.length;
+  document.getElementById('roundInfo').textContent =
+    (session.round > 1 ? '重考 ' + (session.round - 1) + ' · ' : '') + done + ' / ' + total;
+  document.getElementById('reviewInfo').textContent =
+    session.review.length ? '待重考 ' + session.review.length + ' 词' : (session.round === 1 ? '第一遍' : '');
+  document.getElementById('progressFill').style.width = Math.round(done / total * 100) + '%';
+}
+
+function renderCard() {
+  if (!session.queue.length) { startReview(); return; }
+  const item = session.queue[session.queue.length - 1]; // 倒序弹出
+  renderProgress();
+
+  document.getElementById('cefrEl').textContent = item.cefr || '';
+  document.getElementById('cefrEl').classList.toggle('hidden', !item.cefr);
+  document.getElementById('rankEl').textContent = metaText(item, session.exam);
+  const scopeEl = document.getElementById('scopeEl');
+  const showScope = item.scope === '超纲';
+  scopeEl.classList.toggle('hidden', !showScope);
+  scopeEl.textContent = showScope ? '超纲词' : '';
+
+  document.getElementById('wordEl').textContent = item.word;
+  document.getElementById('posEl').textContent = item.pos || '';
+  document.getElementById('posEl').classList.toggle('hidden', !item.pos);
+  const meaningEl = document.getElementById('meaningEl');
+  meaningEl.textContent = item.meaning || '(释义缺失)';
+  meaningEl.classList.toggle('meaning-empty', !item.meaning);
+
+  // 每次换词触发一次入场动效
+  const stage = document.getElementById('stage');
+  stage.classList.remove('enter');
+  void stage.offsetWidth;
+  stage.classList.add('enter');
+
+  session.current = item;
+  updateUndo();
+}
+
+function answer(kind) {
+  const item = session.current;
+  if (!item) return;
+  // 从队列移除
+  session.queue.pop();
+  // 记录作答前的状态, 便于"上一个词"精确回退
+  session.history.push({
+    item, kind,
+    counted: session.round === 1, // 结束页只统计第一遍的选择
+    prevMastered: Object.prototype.hasOwnProperty.call(store.mastered, item.word) ? store.mastered[item.word] : null,
+    prevLearning: store.learning[item.word] || 0,
+    prevReview: store.review ? (store.review[item.word] || null) : null,
+  });
+
+  if (kind === 'known') {
+    if (session.round === 1) session.stats.known++;
+    session.knownList.push(item.word);
+    store.mastered[item.word] = Date.now();
+    store.learning[item.word] = (store.learning[item.word] || 0) + 1;
+    if (store.review) delete store.review[item.word]; // 认识 → 移出待复习本
+    save();
+    renderCard();
+  } else if (kind === 'fuzzy') {
+    if (session.round === 1) session.stats.fuzzy++;
+    session.review.push(item);
+    store.learning[item.word] = (store.learning[item.word] || 0) + 1;
+    store.review[item.word] = Date.now(); // 不熟 → 收进复习本
+    save();
+    renderGlobalStats();
+    flash('已加入复习本 · 共 ' + Object.keys(store.review).length + ' 词', '#9a5b06');
+    renderCard();
+  } else { // unknown
+    if (session.round === 1) session.stats.unknown++;
+    session.review.push(item);
+    // 重考轮中仍不认识 → 记入弱词列表
+    if (session.round > 1) session.weakList.push({ word: item.word, meaning: item.meaning });
+    store.learning[item.word] = (store.learning[item.word] || 0) + 1;
+    store.review[item.word] = Date.now(); // 不认识 → 收进复习本
+    save();
+    renderGlobalStats();
+    flash('已加入复习本 · 共 ' + Object.keys(store.review).length + ' 词', '#b03030');
+    renderProgress(); // 进度条立即前进, 不用等关掉助记
+    showMnemonic(item);
+  }
+}
+
+/* 上个词: 撤销上一次作答 */
+function undoLast() {
+  if (!session || !session.history.length) return;
+  // 若助记面板开着, 先关掉再回退
+  document.getElementById('mnemonicModal').classList.remove('show');
+  const h = session.history.pop();
+  // 回退统计
+  if (h.counted) session.stats[h.kind] = Math.max(0, session.stats[h.kind] - 1);
+  if (h.kind === 'known') {
+    const k = session.knownList.lastIndexOf(h.item.word);
+    if (k >= 0) session.knownList.splice(k, 1);
+  } else {
+    const r = session.review.lastIndexOf(h.item);
+    if (r >= 0) session.review.splice(r, 1);
+    if (h.kind === 'unknown' && session.round > 1 && session.weakList.length) session.weakList.pop();
+  }
+  // 把"掌握 / 学习次数 / 待复习本"恢复到这次作答之前
+  if (h.prevMastered === null) delete store.mastered[h.item.word];
+  else store.mastered[h.item.word] = h.prevMastered;
+  if (h.prevLearning) store.learning[h.item.word] = h.prevLearning;
+  else delete store.learning[h.item.word];
+  if (h.prevReview === null) delete store.review[h.item.word];
+  else store.review[h.item.word] = h.prevReview;
+  save();
+  session.queue.push(h.item); // 放回队尾, 该词重新成为当前词
+  renderGlobalStats();
+  renderCard();
+}
+
+function updateUndo() {
+  document.getElementById('undoBtn').disabled = !session || !session.history.length;
+}
+
+/* 第一遍结束 -> 轮末重考 */
+function startReview() {
+  if (!session.review.length) { finishSession(); return; }
+  session.round++;
+  session.history = []; // 跨轮不再回退上一轮的选择
+  session.queue = shuffle(session.review);
+  session.planned = session.queue.length; // 重考轮以自己的词数为进度总数
+  session.review = [];
+  flash('进入重考：本轮 ' + session.queue.length + ' 个不熟/不认识的词，再来一遍！', '#3b5bfd');
+  renderCard();
+}
+
+/* 助记弹窗 */
+function showMnemonic(item) {
+  document.getElementById('mWord').textContent = item.word;
+  const m = generateMnemonic(item.word, item.meaning);
+  const tagName = { manual: '联想助记', homophone: '谐音助记', affix: '词根词缀', fallback: '记忆提示' }[m.type];
+  document.getElementById('mMnemonic').innerHTML =
+    '<span class="tag">' + tagName + '</span><br>' + m.text;
+  document.getElementById('mMeaning').innerHTML =
+    '<b>' + item.word + '</b> ' + (item.pos ? '<i>[' + item.pos + ']</i> ' : '') + (item.meaning || '') +
+    '<div class="m-added">已自动加入复习本 · 共 ' + Object.keys(store.review).length + ' 词</div>';
+  document.getElementById('mnemonicModal').classList.add('show');
+  session.current = item;
+}
+document.getElementById('mGotIt').addEventListener('click', () => {
+  document.getElementById('mnemonicModal').classList.remove('show');
+  renderCard();
+});
+
+/* 结束 */
+function finishSession() {
+  const s = session;
+  document.getElementById('endKnown').textContent = s.stats.known;
+  document.getElementById('endFuzzy').textContent = s.stats.fuzzy;
+  document.getElementById('endUnknown').textContent = s.stats.unknown;
+  const secs = Math.round((Date.now() - s.startedAt) / 1000);
+  const mm = Math.floor(secs / 60), ss = secs % 60;
+  document.getElementById('endSub').textContent =
+    '本轮 ' + (s.round1Planned || s.planned) + ' 词 · 用时 ' + mm + ' 分 ' +
+    ss + ' 秒 · 重考 ' + (s.round - 1) + ' 轮';
+  document.getElementById('endTitle').textContent =
+    s.stats.unknown === 0 && s.stats.fuzzy === 0 ? '全部掌握！太棒了 🎉' : '本轮完成！继续加油 💪';
+  // 弱词列表: 本轮点过不认识且重考轮中再次不认识的
+  const weak = s.weakList;
+  if (weak.length) {
+    const list = document.getElementById('weakList');
+    list.classList.remove('hidden');
+    list.querySelectorAll('.review-item').forEach(el => el.remove());
+    weak.slice(0, 12).forEach(w => {
+      const div = document.createElement('div');
+      div.className = 'review-item';
+      div.innerHTML = '<span class="rw">' + w.word + '</span><span class="rm">' + (w.meaning || '') + '</span>';
+      list.appendChild(div);
+    });
+  }
+  show('endScreen');
+  renderGlobalStats();
+}
+
+/* 页面切换 */
+function show(id) {
+  ['startScreen', 'studyScreen', 'endScreen'].forEach(x => {
+    document.getElementById(x).classList.toggle('hidden', x !== id);
+  });
+}
+
+function flash(text, color) {
+  const el = document.getElementById('flash');
+  el.textContent = text;
+  el.style.background = color;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 900);
+}
+
+/* 全局统计: 数字跟随当前词表范围 */
+function renderGlobalStats() {
+  const exam = currentExam();
+  const examWords = WORDS.filter(w => inExam(w, exam));
+  const mastered = examWords.filter(w => store.mastered[w.word]).length;
+  const learning = examWords.filter(w => store.learning[w.word]).length;
+  document.getElementById('statMastered').textContent = mastered;
+  document.getElementById('statLearning').textContent = Math.max(0, learning - mastered);
+  document.getElementById('statTotal').textContent = learning;
+  document.getElementById('globalStats').textContent =
+    '掌握 ' + mastered + ' / ' + examWords.length + ' · 复习本 ' + Object.keys(store.review).length;
+  const wc = document.getElementById('weakCount');
+  if (wc) wc.textContent = Object.keys(store.review).length;
+  updateStartState();
+}
+
+/* 首页按钮可用性: 待复习本为空时直接提示, 不让用户白点一下 */
+function updateStartState() {
+  const btn = document.getElementById('btnStart');
+  const hint = document.getElementById('setupHint');
+  if (!btn || !hint) return;
+  const modeEl = document.querySelector('#modeSeg .opt.on');
+  const mode = modeEl ? modeEl.dataset.mode : 'high';
+  const empty = mode === 'weak' && !Object.keys(store.review).length;
+  btn.disabled = empty;
+  hint.classList.toggle('hidden', !empty);
+  hint.textContent = empty
+    ? '复习本是空的。背词时点「不熟 / 不认识」，这些词会自动收进复习本，之后在这里集中复习。'
+    : '';
+}
+
+/* ================= 事件绑定 ================= */
+document.querySelectorAll('#examSeg .opt').forEach(o => o.addEventListener('click', () => {
+  document.querySelectorAll('#examSeg .opt').forEach(x => x.classList.remove('on'));
+  o.classList.add('on');
+  updateCounts();
+  renderGlobalStats();
+}));
+document.querySelectorAll('#modeSeg .opt').forEach(o => o.addEventListener('click', () => {
+  document.querySelectorAll('#modeSeg .opt').forEach(x => x.classList.remove('on'));
+  o.classList.add('on');
+  updateStartState();
+}));
+document.querySelectorAll('#countSeg .opt').forEach(o => o.addEventListener('click', () => {
+  document.querySelectorAll('#countSeg .opt').forEach(x => x.classList.remove('on'));
+  o.classList.add('on');
+}));
+document.querySelectorAll('#levelSeg .opt').forEach(o => o.addEventListener('click', () => {
+  document.querySelectorAll('#levelSeg .opt').forEach(x => x.classList.remove('on'));
+  o.classList.add('on');
+}));
+document.querySelectorAll('.actions .btn, .actions .btn-undo').forEach(b => {
+  // 让按钮不保留焦点: 否则鼠标点过"不熟"后, 按空格会被浏览器当成"再点一次该按钮",
+  // 变成重复上一次的选择, 而不是空格本该对应的"认识"
+  b.tabIndex = -1;
+  b.addEventListener('mousedown', e => e.preventDefault());
+});
+document.querySelectorAll('.actions .btn').forEach(b => b.addEventListener('click', () => {
+  answer(b.dataset.ans);
+  b.blur();
+}));
+document.getElementById('undoBtn').addEventListener('click', undoLast);
+document.getElementById('speakBtn').addEventListener('click', () => { if (session.current) speak(session.current.word); });
+document.getElementById('btnStart').addEventListener('click', startSession);
+document.getElementById('btnAgain').addEventListener('click', () => {
+  // 沿用当前设置直接再背一轮 (弱词模式词数会随待复习本变化)
+  session = null;
+  startSession();
+});
+document.getElementById('btnBackHome').addEventListener('click', () => { show('startScreen'); });
+document.getElementById('btnExit').addEventListener('click', () => {
+  if (confirm('结束本轮并返回首页？本轮进度已保存。')) show('startScreen');
+  renderGlobalStats();
+});
+document.getElementById('btnResetProgress').addEventListener('click', () => {
+  if (confirm('确定重置所有学习进度吗？此操作不可恢复。')) {
+    store = { mastered: {}, learning: {}, review: {} };
+    save();
+    renderGlobalStats();
+  }
+});
+// 键盘快捷键: a 认识 / s 不熟 / d 不认识 / f 上个词 (单次触发, 长按不连续跳)
+// 助记弹窗打开时, 只有 f (撤销并关闭弹窗) 可用
+document.addEventListener('keydown', e => {
+  if (e.repeat) return; // 长按不重复触发
+  if (document.getElementById('studyScreen').classList.contains('hidden')) return;
+  const k = (e.code || '').replace(/^Key/, '').toLowerCase() || (e.key || '').toLowerCase();
+  const modalOpen = document.getElementById('mnemonicModal').classList.contains('show');
+  if (k === 'f') { undoLast(); return; }
+  if (modalOpen) return;
+  if (k === 'a') answer('known');
+  else if (k === 's') answer('fuzzy');
+  else if (k === 'd') answer('unknown');
+});
+
+/* 初始化 */
+// 首页文案与各选项词数随所选词表变化
+function updateCounts() {
+  const exam = currentExam();
+  document.getElementById('totalWords').textContent = WORDS.filter(w => inExam(w, exam)).length;
+  document.querySelectorAll('#levelSeg .opt').forEach(o => {
+    const n = WORDS.filter(w => inExam(w, exam) && inLevel(w, o.dataset.level)).length;
+    const small = o.querySelector('small');
+    if (small) small.textContent = n;
+    else o.insertAdjacentHTML('beforeend', '<small>' + n + '</small>');
+  });
+}
+// 词表选项旁标注该表词数
+document.querySelectorAll('#examSeg .opt').forEach(o => {
+  o.insertAdjacentHTML('beforeend', '<small>' + WORDS.filter(w => inExam(w, o.dataset.exam)).length + '</small>');
+});
+updateCounts();
+renderGlobalStats();
+updateUndo();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "考研 / 六级高频词 · 背单词",
+  "short_name": "背单词",
+  "description": "考研与六级英语真题高频词，按真题句频排序背诵，支持复习本与助记。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f6f3",
+  "theme_color": "#f6f6f3",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

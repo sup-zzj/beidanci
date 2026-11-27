@@ -1,0 +1,7 @@
+# 原始资料与本地文件，不纳入版本库
+*.pdf
+lazynote.html
+*.lnk
+__pycache__/
+*.pyc
+.vscode/
