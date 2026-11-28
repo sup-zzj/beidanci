@@ -190,7 +190,7 @@
   .btn-undo:disabled { opacity: .35; cursor: default; }
   .kbd-hint { font-size: 10px; opacity: .55; margin-left: 4px; letter-spacing: .04em; }
 
-  .answer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .answer-grid { display: grid; grid-template-columns: .84fr 1fr 1fr 1fr; gap: 7px; }
   .btn {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     padding: 13px 8px; border: none; border-radius: 11px; cursor: pointer;
@@ -201,6 +201,7 @@
   .btn-good { background: var(--good); }
   .btn-mid { background: var(--mid); }
   .btn-bad { background: var(--bad); }
+  .btn-solid { background: #2b303c; }
   .btn-tip { font-size: 10.5px; font-weight: 500; opacity: .72; }
   #studyScreen { padding-bottom: 172px; }
 
@@ -245,7 +246,7 @@
   .end-title { font-size: 30px; font-weight: 750; line-height: 1.25; margin-top: 10px; letter-spacing: -.015em; }
   .end-sub { color: var(--muted); font-size: 13px; margin-top: 10px; font-variant-numeric: tabular-nums; }
   .end-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr);
+    display: grid; grid-template-columns: repeat(4, 1fr);
     border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
     margin-top: 26px; padding: 18px 0;
   }
@@ -256,6 +257,7 @@
   .cell-good b { color: var(--good); }
   .cell-mid b { color: var(--mid); }
   .cell-bad b { color: var(--bad); }
+  .cell-solid b { color: #2b303c; }
 
   .review-list { margin-top: 30px; }
   .review-list h3 { font-size: 13px; font-weight: 650; color: var(--ink-2); margin-bottom: 4px; }
@@ -287,8 +289,11 @@
     .cta { padding: 18px 20px; font-size: 16px; }
     .cta-hint, .kbd-hint { display: none; }
     .actions { padding: 8px 16px calc(12px + env(safe-area-inset-bottom)); }
-    .btn { padding: 16px 6px; font-size: 15px; }
-    .btn-tip { font-size: 11px; }
+    .btn { padding: 15px 3px; font-size: 13.5px; }
+    .btn-tip { font-size: 10px; }
+    .end-cell + .end-cell { padding-left: 10px; }
+    .end-cell b { font-size: 20px; }
+    .end-cell span { font-size: 10.5px; }
     .btn-tip kbd { display: none; }
     .btn-undo { padding: 8px 4px; font-size: 13px; }
     #studyScreen { padding-bottom: 186px; }
@@ -320,14 +325,14 @@
       <h1>先背最值钱的<br>那批高频词</h1>
       <p class="lede">
         <b id="totalWords"></b> 个真题高频词，按真题出现句数从高到低排列。
-        认识就过，不熟轮末重考，不认识先看助记。
+        认识就过，不熟轮末重考，不认识先看助记；太简单的标「熟练」，之后不再出现。
       </p>
     </div>
 
     <div class="meta-strip">
+      <div><b id="statSolid">0</b><span>已熟练</span></div>
       <div><b id="statMastered">0</b><span>已掌握</span></div>
       <div><b id="statLearning">0</b><span>学习中</span></div>
-      <div><b id="statTotal">0</b><span>累计学习</span></div>
     </div>
 
     <div class="setup">
@@ -369,7 +374,7 @@
     </div>
 
     <button class="cta" id="btnStart">
-      开始背诵 <span class="cta-hint">A / S / D 作答 · F 撤销</span>
+      开始背诵 <span class="cta-hint">A / S / D 作答 · W 熟练 · F 撤销</span>
     </button>
     <p class="setup-hint hidden" id="setupHint"></p>
     <div class="quiet-actions">
@@ -409,6 +414,9 @@
         <button class="btn-undo" id="undoBtn" tabindex="-1">↩ 上一个词<span class="kbd-hint">F</span></button>
       </div>
       <div class="answer-grid">
+        <button class="btn btn-solid" data-ans="solid">
+          <span>熟练</span><span class="btn-tip"><kbd>W</kbd>不再出现</span>
+        </button>
         <button class="btn btn-good" data-ans="known">
           <span>认识</span><span class="btn-tip"><kbd>A</kbd>直接过</span>
         </button>
@@ -430,9 +438,10 @@
       <div class="end-sub" id="endSub"></div>
     </div>
     <div class="end-grid">
+      <div class="end-cell cell-solid"><b id="endSolid">0</b><span>熟练</span></div>
       <div class="end-cell cell-good"><b id="endKnown">0</b><span>认识</span></div>
-      <div class="end-cell cell-mid"><b id="endFuzzy">0</b><span>不熟 · 已重考</span></div>
-      <div class="end-cell cell-bad"><b id="endUnknown">0</b><span>不认识 · 看助记</span></div>
+      <div class="end-cell cell-mid"><b id="endFuzzy">0</b><span>不熟</span></div>
+      <div class="end-cell cell-bad"><b id="endUnknown">0</b><span>不认识</span></div>
     </div>
     <div class="review-list hidden" id="weakList">
       <h3>这轮还没记牢，建议再复习</h3>
@@ -586,9 +595,11 @@ initTTS();
 
 /* ================= 学习状态 ================= */
 const LS_KEY = 'kaoyan_vocab_v1';
-let store = { mastered: {}, learning: {}, review: {} }; // mastered: word -> 时间戳; learning: word -> 学习次数; review: 待复习本
+// mastered: 认识的词 -> 时间戳; learning: 学习次数; review: 长期复习本; retired: 已熟练, 不再出现
+let store = { mastered: {}, learning: {}, review: {}, retired: {} };
 try { store = Object.assign(store, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) {}
 if (!store.review) store.review = {};
+if (!store.retired) store.retired = {};
 
 function save() { localStorage.setItem(LS_KEY, JSON.stringify(store)); }
 
@@ -660,8 +671,16 @@ function byFrequency(a, b, exam) {
   return examFreqOf(b, exam) - examFreqOf(a, exam) || examRankOf(a, exam) - examRankOf(b, exam);
 }
 
+/* 已熟练的词彻底退出所有循环 */
+function isActive(w) { return !store.retired[w.word]; }
+
+/* 复习本有效词数(排除已熟练) */
+function reviewCount() {
+  return WORDS.filter(w => isActive(w) && store.review[w.word]).length;
+}
+
 function pickWords(mode, count, level, exam) {
-  const pool = WORDS.filter(w => inExam(w, exam) && inLevel(w, level));
+  const pool = WORDS.filter(w => isActive(w) && inExam(w, exam) && inLevel(w, level));
   if (mode === 'high') {
     // 高频优先: 已掌握的词降到最后, 未掌握的词按句频从高到低
     const fresh = pool.filter(w => !store.mastered[w.word]).sort((a, b) => byFrequency(a, b, exam));
@@ -670,8 +689,8 @@ function pickWords(mode, count, level, exam) {
     return fresh.concat(done).slice(0, Math.min(count, pool.length)).reverse();
   }
   if (mode === 'weak') {
-    // 只背复习本: 复习本是明确的选择, 不再受词表与难度筛选限制, 否则容易误以为"复习本没词"
-    const weakPool = WORDS.filter(w => store.review[w.word]).sort((a, b) => byFrequency(a, b, exam));
+    // 只背复习本: 复习本是长期档, 不受词表与难度筛选限制, 只有标记「熟练」才会移出
+    const weakPool = WORDS.filter(w => isActive(w) && store.review[w.word]).sort((a, b) => byFrequency(a, b, exam));
     return weakPool.slice(0, Math.min(count, weakPool.length)).reverse();
   }
   if (mode === 'review') {
@@ -694,7 +713,7 @@ function startSession() {
     queue: pickWords(mode, count, level, exam),
     review: [],
     history: [], // 已作答的记录, 用于"上一个词"撤销
-    stats: { known: 0, fuzzy: 0, unknown: 0 },
+    stats: { known: 0, fuzzy: 0, unknown: 0, solid: 0 },
     round: 1,
     startedAt: Date.now(),
     knownList: [],
@@ -759,15 +778,32 @@ function answer(kind) {
     prevMastered: Object.prototype.hasOwnProperty.call(store.mastered, item.word) ? store.mastered[item.word] : null,
     prevLearning: store.learning[item.word] || 0,
     prevReview: store.review ? (store.review[item.word] || null) : null,
+    prevRetired: store.retired ? (store.retired[item.word] || null) : null,
   });
 
-  if (kind === 'known') {
+  if (kind === 'solid') {
+    // 太简单 → 标记熟练, 彻底退出循环
+    if (session.round === 1) session.stats.solid++;
+    store.mastered[item.word] = Date.now();
+    store.learning[item.word] = (store.learning[item.word] || 0) + 1;
+    store.retired[item.word] = Date.now();
+    delete store.review[item.word];
+    save();
+    renderGlobalStats();
+    flash('已标记熟练 · 之后不再出现', '#2b303c');
+    renderCard();
+  } else if (kind === 'known') {
     if (session.round === 1) session.stats.known++;
     session.knownList.push(item.word);
     store.mastered[item.word] = Date.now();
     store.learning[item.word] = (store.learning[item.word] || 0) + 1;
-    if (store.review) delete store.review[item.word]; // 认识 → 移出待复习本
+    // 认识不再自动移出复习本: 复习本是长期档, 只有「熟练」才移出
+    const stillInReview = !!store.review[item.word];
     save();
+    if (stillInReview) {
+      renderGlobalStats();
+      flash('已掌握 · 仍在复习本，点「熟练」可移出', '#0f7350');
+    }
     renderCard();
   } else if (kind === 'fuzzy') {
     if (session.round === 1) session.stats.fuzzy++;
@@ -776,7 +812,7 @@ function answer(kind) {
     store.review[item.word] = Date.now(); // 不熟 → 收进复习本
     save();
     renderGlobalStats();
-    flash('已加入复习本 · 共 ' + Object.keys(store.review).length + ' 词', '#9a5b06');
+    flash('已加入复习本 · 共 ' + reviewCount() + ' 词', '#9a5b06');
     renderCard();
   } else { // unknown
     if (session.round === 1) session.stats.unknown++;
@@ -787,7 +823,7 @@ function answer(kind) {
     store.review[item.word] = Date.now(); // 不认识 → 收进复习本
     save();
     renderGlobalStats();
-    flash('已加入复习本 · 共 ' + Object.keys(store.review).length + ' 词', '#b03030');
+    flash('已加入复习本 · 共 ' + reviewCount() + ' 词', '#b03030');
     renderProgress(); // 进度条立即前进, 不用等关掉助记
     showMnemonic(item);
   }
@@ -804,18 +840,20 @@ function undoLast() {
   if (h.kind === 'known') {
     const k = session.knownList.lastIndexOf(h.item.word);
     if (k >= 0) session.knownList.splice(k, 1);
-  } else {
+  } else if (h.kind !== 'solid') {
     const r = session.review.lastIndexOf(h.item);
     if (r >= 0) session.review.splice(r, 1);
     if (h.kind === 'unknown' && session.round > 1 && session.weakList.length) session.weakList.pop();
   }
-  // 把"掌握 / 学习次数 / 待复习本"恢复到这次作答之前
+  // 把"掌握 / 学习次数 / 待复习本 / 熟练"恢复到这次作答之前
   if (h.prevMastered === null) delete store.mastered[h.item.word];
   else store.mastered[h.item.word] = h.prevMastered;
   if (h.prevLearning) store.learning[h.item.word] = h.prevLearning;
   else delete store.learning[h.item.word];
   if (h.prevReview === null) delete store.review[h.item.word];
   else store.review[h.item.word] = h.prevReview;
+  if (h.prevRetired === null) delete store.retired[h.item.word];
+  else store.retired[h.item.word] = h.prevRetired;
   save();
   session.queue.push(h.item); // 放回队尾, 该词重新成为当前词
   renderGlobalStats();
@@ -847,7 +885,7 @@ function showMnemonic(item) {
     '<span class="tag">' + tagName + '</span><br>' + m.text;
   document.getElementById('mMeaning').innerHTML =
     '<b>' + item.word + '</b> ' + (item.pos ? '<i>[' + item.pos + ']</i> ' : '') + (item.meaning || '') +
-    '<div class="m-added">已自动加入复习本 · 共 ' + Object.keys(store.review).length + ' 词</div>';
+    '<div class="m-added">已自动加入复习本 · 共 ' + reviewCount() + ' 词</div>';
   document.getElementById('mnemonicModal').classList.add('show');
   session.current = item;
 }
@@ -860,6 +898,7 @@ document.getElementById('mGotIt').addEventListener('click', () => {
 function finishSession() {
   const s = session;
   document.getElementById('endKnown').textContent = s.stats.known;
+  document.getElementById('endSolid').textContent = s.stats.solid;
   document.getElementById('endFuzzy').textContent = s.stats.fuzzy;
   document.getElementById('endUnknown').textContent = s.stats.unknown;
   const secs = Math.round((Date.now() - s.startedAt) / 1000);
@@ -906,15 +945,16 @@ function flash(text, color) {
 function renderGlobalStats() {
   const exam = currentExam();
   const examWords = WORDS.filter(w => inExam(w, exam));
-  const mastered = examWords.filter(w => store.mastered[w.word]).length;
-  const learning = examWords.filter(w => store.learning[w.word]).length;
+  const solid = examWords.filter(w => store.retired[w.word]).length;
+  const mastered = examWords.filter(w => store.mastered[w.word] && !store.retired[w.word]).length;
+  const learning = examWords.filter(w => store.learning[w.word] && !store.mastered[w.word] && !store.retired[w.word]).length;
+  document.getElementById('statSolid').textContent = solid;
   document.getElementById('statMastered').textContent = mastered;
-  document.getElementById('statLearning').textContent = Math.max(0, learning - mastered);
-  document.getElementById('statTotal').textContent = learning;
+  document.getElementById('statLearning').textContent = learning;
   document.getElementById('globalStats').textContent =
-    '掌握 ' + mastered + ' / ' + examWords.length + ' · 复习本 ' + Object.keys(store.review).length;
+    '掌握 ' + (mastered + solid) + ' / ' + examWords.length + ' · 复习本 ' + reviewCount();
   const wc = document.getElementById('weakCount');
-  if (wc) wc.textContent = Object.keys(store.review).length;
+  if (wc) wc.textContent = reviewCount();
   updateStartState();
 }
 
@@ -925,7 +965,7 @@ function updateStartState() {
   if (!btn || !hint) return;
   const modeEl = document.querySelector('#modeSeg .opt.on');
   const mode = modeEl ? modeEl.dataset.mode : 'high';
-  const empty = mode === 'weak' && !Object.keys(store.review).length;
+  const empty = mode === 'weak' && !reviewCount();
   btn.disabled = empty;
   hint.classList.toggle('hidden', !empty);
   hint.textContent = empty
@@ -978,12 +1018,12 @@ document.getElementById('btnExit').addEventListener('click', () => {
 });
 document.getElementById('btnResetProgress').addEventListener('click', () => {
   if (confirm('确定重置所有学习进度吗？此操作不可恢复。')) {
-    store = { mastered: {}, learning: {}, review: {} };
+    store = { mastered: {}, learning: {}, review: {}, retired: {} };
     save();
     renderGlobalStats();
   }
 });
-// 键盘快捷键: a 认识 / s 不熟 / d 不认识 / f 上个词 (单次触发, 长按不连续跳)
+// 键盘快捷键: w 熟练 / a 认识 / s 不熟 / d 不认识 / f 上个词 (单次触发, 长按不连续跳)
 // 助记弹窗打开时, 只有 f (撤销并关闭弹窗) 可用
 document.addEventListener('keydown', e => {
   if (e.repeat) return; // 长按不重复触发
@@ -992,7 +1032,8 @@ document.addEventListener('keydown', e => {
   const modalOpen = document.getElementById('mnemonicModal').classList.contains('show');
   if (k === 'f') { undoLast(); return; }
   if (modalOpen) return;
-  if (k === 'a') answer('known');
+  if (k === 'w') answer('solid');
+  else if (k === 'a') answer('known');
   else if (k === 's') answer('fuzzy');
   else if (k === 'd') answer('unknown');
 });
