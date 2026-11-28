@@ -181,7 +181,8 @@
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     border-top: 1px solid var(--line);
   }
-  .undo-row { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+  /* 撤销按钮对齐到第一列「熟练」上方 */
+  .undo-row { display: flex; justify-content: flex-start; padding-left: 2px; margin-bottom: 5px; }
   .btn-undo {
     background: none; border: none; cursor: pointer; padding: 4px 2px;
     font-size: 12px; font-weight: 600; color: var(--muted);
